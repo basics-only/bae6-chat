@@ -65,22 +65,22 @@ Long or multi-step work runs in `agent-worker` under a task-scoped authn delegat
 ## Upstream dependencies (basics-only/bae6)
 | Id | Need | Blocks |
 |---|---|---|
-| U1 | AI gateway: OpenAI-compatible `tools`/`tool_calls` on `/v1/chat/completions`, streamed and non-streamed, across Bedrock, Vertex and mock | E3, E4 |
-| U2 | agent-worker: a tool catalog sourced from mcp-registry, runs under a delegation, `tool:invoke` checked per call | E4 |
-| U3 | authz: a `skill` resource type with `skill:use` (or a decision to model skills as `prompt`) | E4 skills authz |
-| U4 | Publish `@bae6/authn` and `@bae6/authz` SDKs (npm or GitHub Packages) so external apps can install them | E5 publishing; until then E2 links a local bae6 checkout |
+| [U1](https://github.com/basics-only/bae6/issues/147) | AI gateway: OpenAI-compatible `tools`/`tool_calls` on `/v1/chat/completions`, streamed and non-streamed, across Bedrock, Vertex and mock | E3, E4 |
+| [U2](https://github.com/basics-only/bae6/issues/148) | agent-worker: a tool catalog sourced from mcp-registry, runs under a delegation, `tool:invoke` checked per call | E4 |
+| [U3](https://github.com/basics-only/bae6/issues/149) | authz: a `skill` resource type with `skill:use` (or a decision to model skills as `prompt`) | E4 skills authz |
+| [U4](https://github.com/basics-only/bae6/issues/150) | Publish `@bae6/authn` and `@bae6/authz` SDKs (npm or GitHub Packages) so external apps can install them | E5 publishing; until then E2 links a local bae6 checkout |
 
 The `epic/identity-foundation` branch is not on `dev` yet. bae6-chat targets it until it merges.
 
 ## Epics
 Each epic is a GitHub milestone with an `epic` issue. Feature branches go into `epic/*`, epics go into `dev`, and `dev` goes into `main`.
 
-- **E0 Foundation.** pnpm workspace, TS and Biome config, `node --test`, CI, ADRs for this plan's decisions, and the wire protocol spec.
-- **E1 Larkspur.** `org.json`, Keycloak realm generation, the bae6 seed (units, admins, ceilings, guardrails, principals, resources, grants), corpus and datasets, mock MCP servers, the dev stack (`make up` against a bae6 checkout), and the optional Okta profile.
-- **E2 Chat core.** The protocol package, server sessions and token exchange, streamed chat through the gateway, the conversation store, elements MVP, the reference app, and a sign-in-and-chat e2e test per persona.
-- **E3 Tools: retrieval and MCP.** A bounded tool-loop orchestrator, retrieval with citations, data-api queries, MCP tools through the registry and gateway, a tool-call UI with approval for side-effecting tools.
-- **E4 Skills and agents.** Skill format and loader, skill authz, the skill picker, agent runs under delegation, and the agent-run UI.
-- **E5 Adoption.** npm publishing, theming, an accessibility audit, embedding examples (plain HTML, React), a security review (CSP, CSRF, XSS in markdown), load and limits, and the persona e2e matrix gate.
+- **E0** (#5) **Foundation.** pnpm workspace, TS and Biome config, `node --test`, CI, ADRs for this plan's decisions, and the wire protocol spec.
+- **E1** (#13) **Larkspur.** `org.json`, Keycloak realm generation, the bae6 seed (units, admins, ceilings, guardrails, principals, resources, grants), corpus and datasets, mock MCP servers, the dev stack (`make up` against a bae6 checkout), and the optional Okta profile.
+- **E2** (#21) **Chat core.** The protocol package, server sessions and token exchange, streamed chat through the gateway, the conversation store, elements MVP, the reference app, and a sign-in-and-chat e2e test per persona.
+- **E3** (#28) **Tools: retrieval and MCP.** A bounded tool-loop orchestrator, retrieval with citations, data-api queries, MCP tools through the registry and gateway, a tool-call UI with approval for side-effecting tools.
+- **E4** (#35) **Skills and agents.** Skill format and loader, skill authz, the skill picker, agent runs under delegation, and the agent-run UI.
+- **E5** (#42) **Adoption.** npm publishing, theming, an accessibility audit, embedding examples (plain HTML, React), a security review (CSP, CSRF, XSS in markdown), load and limits, and the persona e2e matrix gate.
 
 ## Order
 E0 → E1 and E2 in parallel → E3 (needs U1) → E4 (needs U1–U3) → E5 (needs U4).
