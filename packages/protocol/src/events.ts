@@ -1,6 +1,7 @@
 export const PROTOCOL_VERSION = 1;
 
 export const MAX_FIELD_CHARS = 65_536;
+export const MAX_FRAME_CHARS = 8 * MAX_FIELD_CHARS;
 export const MAX_EVENTS_PER_STREAM = 10_000;
 
 export const ERROR_CODES = [
