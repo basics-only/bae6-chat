@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   type ChatEvent,
+  createStreamParser,
   encodeEvent,
   MAX_EVENTS_PER_STREAM,
   MAX_FIELD_CHARS,
+  MAX_FRAME_CHARS,
   ProtocolError,
   parseEvent,
   parseStream,
@@ -138,5 +140,38 @@ describe("parseStream rejects", () => {
     const body =
       frame("text.delta", { text: "x" }).repeat(MAX_EVENTS_PER_STREAM) + frame("done", {});
     assert.throws(() => parseStream(body), ProtocolError);
+  });
+});
+
+describe("createStreamParser", () => {
+  const body = frame("text.delta", { text: "Hello" }) + frame("done", {});
+
+  it("yields the same events when the stream arrives one character at a time", () => {
+    const parser = createStreamParser();
+    const events = [...body].flatMap((char) => parser.push(char));
+    parser.end();
+    assert.deepEqual(events, parseStream(body));
+  });
+
+  it("holds back a partial frame until it completes", () => {
+    const parser = createStreamParser();
+    assert.deepEqual(parser.push(body.slice(0, 20)), []);
+  });
+
+  it("rejects a frame that never ends once it passes the frame limit", () => {
+    const parser = createStreamParser();
+    assert.throws(() => parser.push("data: ".padEnd(MAX_FRAME_CHARS + 1, "x")), ProtocolError);
+  });
+
+  it("rejects end of input before a terminal event", () => {
+    const parser = createStreamParser();
+    parser.push(frame("text.delta", { text: "hi" }));
+    assert.throws(() => parser.end(), ProtocolError);
+  });
+
+  it("rejects data that arrives after the terminal event", () => {
+    const parser = createStreamParser();
+    parser.push(frame("done", {}));
+    assert.throws(() => parser.push(frame("text.delta", { text: "late" })), ProtocolError);
   });
 });

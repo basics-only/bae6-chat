@@ -5,6 +5,7 @@ import {
   isTerminal,
   MAX_EVENTS_PER_STREAM,
   MAX_FIELD_CHARS,
+  MAX_FRAME_CHARS,
   PROTOCOL_VERSION,
   SKILL_STATES,
 } from "./events.ts";
@@ -142,15 +143,50 @@ function parseFrame(frame: string): ChatEvent {
   return event;
 }
 
-/** Parses a complete stream: bounded, with exactly one terminal event, and it comes last. */
+export type StreamParser = {
+  /** Returns the events completed by this chunk. Throws on any violation. */
+  push(chunk: string): ChatEvent[];
+  /** Throws unless the stream already delivered its terminal event. */
+  end(): void;
+};
+
+/** Incremental and bounded: frame size, event count, and exactly one terminal event, last. */
+export function createStreamParser(): StreamParser {
+  let buffer = "";
+  let count = 0;
+  let terminated = false;
+  const tooLong = () => fail(`frame exceeds ${MAX_FRAME_CHARS} characters`);
+  return {
+    push(chunk) {
+      buffer += chunk;
+      const frames = buffer.split("\n\n");
+      buffer = frames.pop() as string;
+      if (buffer.length > MAX_FRAME_CHARS) return tooLong();
+      const events: ChatEvent[] = [];
+      for (const frame of frames) {
+        if (frame === "") continue;
+        if (frame.length > MAX_FRAME_CHARS) return tooLong();
+        if (terminated) return fail("stream has events after its terminal event");
+        if (++count > MAX_EVENTS_PER_STREAM) {
+          return fail(`stream exceeds ${MAX_EVENTS_PER_STREAM} events`);
+        }
+        const event = parseFrame(frame);
+        terminated = isTerminal(event);
+        events.push(event);
+      }
+      if (terminated && buffer !== "") return fail("stream has events after its terminal event");
+      return events;
+    },
+    end() {
+      if (!terminated) fail("stream ended without done or error");
+    },
+  };
+}
+
+/** Parses a complete stream held in memory. */
 export function parseStream(body: string): ChatEvent[] {
-  const frames = body.split("\n\n").filter((frame) => frame !== "");
-  if (frames.length > MAX_EVENTS_PER_STREAM) {
-    return fail(`stream exceeds ${MAX_EVENTS_PER_STREAM} events`);
-  }
-  const events = frames.map(parseFrame);
-  const terminalAt = events.findIndex(isTerminal);
-  if (terminalAt === -1) return fail("stream ended without done or error");
-  if (terminalAt !== events.length - 1) return fail("stream has events after its terminal event");
+  const parser = createStreamParser();
+  const events = parser.push(body);
+  parser.end();
   return events;
 }
