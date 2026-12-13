@@ -12,6 +12,7 @@ export function loadOrg(): Org {
   if (problems.length > 0) throw new Error(`invalid org.json:\n${problems.join("\n")}`);
   return org;
 }
+export * from "./corpus.ts";
 export * from "./realm.ts";
 export * from "./seed.ts";
 export * from "./tuples.ts";
