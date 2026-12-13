@@ -1,0 +1,462 @@
+{
+  "tenant": "larkspur",
+  "name": "Larkspur Institute",
+  "capabilities": ["access_admin", "settings_admin", "app_admin", "budget_admin", "security_admin"],
+  "roles": [
+    {
+      "id": "root-admin",
+      "capabilities": [
+        "access_admin",
+        "settings_admin",
+        "app_admin",
+        "budget_admin",
+        "security_admin"
+      ]
+    },
+    { "id": "unit-admin", "capabilities": ["access_admin", "settings_admin"] },
+    { "id": "access-admin", "capabilities": ["access_admin"] },
+    { "id": "finance-approver", "capabilities": ["access_admin", "budget_admin"] }
+  ],
+  "units": [
+    { "id": "larkspur", "name": "Larkspur Institute", "kind": "institute" },
+    { "id": "administration", "name": "Administration", "kind": "division", "parent": "larkspur" },
+    { "id": "hr", "name": "Human Resources", "kind": "department", "parent": "administration" },
+    { "id": "finance", "name": "Finance", "kind": "department", "parent": "administration" },
+    {
+      "id": "legal",
+      "name": "Legal & Compliance",
+      "kind": "department",
+      "parent": "administration"
+    },
+    {
+      "id": "it",
+      "name": "Information Technology",
+      "kind": "department",
+      "parent": "administration"
+    },
+    {
+      "id": "engineering",
+      "name": "School of Engineering",
+      "kind": "school",
+      "parent": "larkspur"
+    },
+    { "id": "cs", "name": "Computer Science", "kind": "department", "parent": "engineering" },
+    {
+      "id": "materials",
+      "name": "Materials Science",
+      "kind": "department",
+      "parent": "engineering"
+    },
+    {
+      "id": "health-sciences",
+      "name": "School of Health Sciences",
+      "kind": "school",
+      "parent": "larkspur"
+    },
+    {
+      "id": "epidemiology",
+      "name": "Epidemiology",
+      "kind": "department",
+      "parent": "health-sciences"
+    },
+    {
+      "id": "clinical-research",
+      "name": "Clinical Research Center",
+      "kind": "center",
+      "parent": "health-sciences"
+    },
+    {
+      "id": "research-centers",
+      "name": "Research Centers",
+      "kind": "division",
+      "parent": "larkspur"
+    },
+    {
+      "id": "climate-modeling",
+      "name": "Climate Modeling",
+      "kind": "center",
+      "parent": "research-centers"
+    },
+    { "id": "applied-ai", "name": "Applied AI", "kind": "center", "parent": "research-centers" },
+    { "id": "library", "name": "Library & Archives", "kind": "department", "parent": "larkspur" }
+  ],
+  "groups": [
+    { "id": "staff", "name": "Staff" },
+    { "id": "faculty", "name": "Faculty" },
+    { "id": "students", "name": "Students" },
+    { "id": "contractors", "name": "Contractors" }
+  ],
+  "personas": [
+    {
+      "id": "ines-okafor",
+      "name": "Ines Okafor",
+      "email": "ines.okafor@larkspur.test",
+      "unit": "it",
+      "groups": ["staff"],
+      "status": "active"
+    },
+    {
+      "id": "hana-brandt",
+      "name": "Hana Brandt",
+      "email": "hana.brandt@larkspur.test",
+      "unit": "hr",
+      "groups": ["staff"],
+      "status": "active"
+    },
+    {
+      "id": "felix-moreau",
+      "name": "Felix Moreau",
+      "email": "felix.moreau@larkspur.test",
+      "unit": "finance",
+      "groups": ["staff"],
+      "status": "active"
+    },
+    {
+      "id": "lena-voss",
+      "name": "Lena Voss",
+      "email": "lena.voss@larkspur.test",
+      "unit": "legal",
+      "groups": ["staff"],
+      "status": "active"
+    },
+    {
+      "id": "ivan-petrov",
+      "name": "Ivan Petrov",
+      "email": "ivan.petrov@larkspur.test",
+      "unit": "it",
+      "groups": ["staff"],
+      "status": "active"
+    },
+    {
+      "id": "dana-whitfield",
+      "name": "Dana Whitfield",
+      "email": "dana.whitfield@larkspur.test",
+      "unit": "engineering",
+      "groups": ["faculty"],
+      "status": "active"
+    },
+    {
+      "id": "priya-raman",
+      "name": "Priya Raman",
+      "email": "priya.raman@larkspur.test",
+      "unit": "cs",
+      "groups": ["faculty"],
+      "status": "active"
+    },
+    {
+      "id": "gabe-lindqvist",
+      "name": "Gabe Lindqvist",
+      "email": "gabe.lindqvist@larkspur.test",
+      "unit": "cs",
+      "groups": ["students"],
+      "status": "active"
+    },
+    {
+      "id": "uma-castillo",
+      "name": "Uma Castillo",
+      "email": "uma.castillo@larkspur.test",
+      "unit": "cs",
+      "groups": ["students"],
+      "status": "active"
+    },
+    {
+      "id": "helen-park",
+      "name": "Helen Park",
+      "email": "helen.park@larkspur.test",
+      "unit": "health-sciences",
+      "groups": ["faculty"],
+      "status": "active"
+    },
+    {
+      "id": "clara-ibsen",
+      "name": "Clara Ibsen",
+      "email": "clara.ibsen@larkspur.test",
+      "unit": "clinical-research",
+      "groups": ["staff"],
+      "status": "active"
+    },
+    {
+      "id": "kofi-mensah",
+      "name": "Kofi Mensah",
+      "email": "kofi.mensah@larkspur.test",
+      "unit": "climate-modeling",
+      "groups": ["faculty"],
+      "status": "active"
+    },
+    {
+      "id": "aiko-tanaka",
+      "name": "Aiko Tanaka",
+      "email": "aiko.tanaka@larkspur.test",
+      "unit": "applied-ai",
+      "groups": ["faculty"],
+      "status": "active"
+    },
+    {
+      "id": "lucia-ferrer",
+      "name": "Lucia Ferrer",
+      "email": "lucia.ferrer@larkspur.test",
+      "unit": "library",
+      "groups": ["staff"],
+      "status": "active"
+    },
+    {
+      "id": "carl-winters",
+      "name": "Carl Winters",
+      "email": "carl.winters@contractor.test",
+      "unit": "it",
+      "groups": ["contractors"],
+      "status": "active",
+      "external": true
+    },
+    {
+      "id": "dmitri-volkov",
+      "name": "Dmitri Volkov",
+      "email": "dmitri.volkov@larkspur.test",
+      "unit": "finance",
+      "groups": ["staff"],
+      "status": "deprovisioned"
+    }
+  ],
+  "admins": [
+    { "persona": "ines-okafor", "unit": "larkspur", "role": "root-admin" },
+    { "persona": "hana-brandt", "unit": "hr", "role": "access-admin" },
+    { "persona": "felix-moreau", "unit": "finance", "role": "finance-approver" },
+    { "persona": "dana-whitfield", "unit": "engineering", "role": "unit-admin" },
+    { "persona": "helen-park", "unit": "health-sciences", "role": "unit-admin" },
+    { "persona": "lucia-ferrer", "unit": "library", "role": "access-admin" }
+  ],
+  "ceilings": [
+    {
+      "unit": "administration",
+      "capabilities": ["access_admin", "settings_admin", "app_admin", "budget_admin"]
+    },
+    { "unit": "hr", "capabilities": ["access_admin"] },
+    { "unit": "finance", "capabilities": ["access_admin", "budget_admin"] },
+    { "unit": "legal", "capabilities": ["access_admin"] },
+    { "unit": "it", "capabilities": ["access_admin", "settings_admin", "app_admin"] },
+    { "unit": "engineering", "capabilities": ["access_admin", "settings_admin"] },
+    { "unit": "cs", "capabilities": ["access_admin"] },
+    { "unit": "materials", "capabilities": ["access_admin"] },
+    { "unit": "health-sciences", "capabilities": ["access_admin", "settings_admin"] },
+    { "unit": "epidemiology", "capabilities": ["access_admin"] },
+    { "unit": "clinical-research", "capabilities": ["access_admin"] },
+    { "unit": "research-centers", "capabilities": ["access_admin"] },
+    { "unit": "climate-modeling", "capabilities": ["access_admin"] },
+    { "unit": "applied-ai", "capabilities": ["access_admin"] },
+    { "unit": "library", "capabilities": ["access_admin"] }
+  ],
+  "resources": [
+    { "id": "model:general-llm", "type": "model", "unit": "larkspur", "name": "General model" },
+    { "id": "model:code-llm", "type": "model", "unit": "engineering", "name": "Code model" },
+    {
+      "id": "model:private-clinical",
+      "type": "model",
+      "unit": "health-sciences",
+      "name": "Approved private clinical model"
+    },
+    {
+      "id": "document:hr-policies",
+      "type": "document",
+      "unit": "hr",
+      "name": "HR policies and handbook"
+    },
+    {
+      "id": "document:finance-policies",
+      "type": "document",
+      "unit": "finance",
+      "name": "Finance policies"
+    },
+    {
+      "id": "document:legal-contracts",
+      "type": "document",
+      "unit": "legal",
+      "name": "Contracts and compliance"
+    },
+    { "id": "document:it-runbooks", "type": "document", "unit": "it", "name": "IT runbooks" },
+    {
+      "id": "document:engineering-handbook",
+      "type": "document",
+      "unit": "engineering",
+      "name": "Engineering handbook"
+    },
+    {
+      "id": "document:cs-course-materials",
+      "type": "document",
+      "unit": "cs",
+      "name": "CS course materials"
+    },
+    {
+      "id": "document:clinical-protocols",
+      "type": "document",
+      "unit": "clinical-research",
+      "name": "Clinical protocols"
+    },
+    {
+      "id": "document:grant-guides",
+      "type": "document",
+      "unit": "research-centers",
+      "name": "Grant guides"
+    },
+    {
+      "id": "document:library-catalog",
+      "type": "document",
+      "unit": "library",
+      "name": "Library catalog"
+    },
+    { "id": "dataset:budgets", "type": "dataset", "unit": "finance", "name": "Budgets" },
+    {
+      "id": "dataset:enrollment",
+      "type": "dataset",
+      "unit": "administration",
+      "name": "Enrollment"
+    },
+    {
+      "id": "dataset:study-data",
+      "type": "dataset",
+      "unit": "clinical-research",
+      "name": "Synthetic study data"
+    },
+    {
+      "id": "mcp_server:staff-directory",
+      "type": "mcp_server",
+      "unit": "administration",
+      "name": "Staff directory"
+    },
+    { "id": "mcp_server:it-helpdesk", "type": "mcp_server", "unit": "it", "name": "IT helpdesk" },
+    {
+      "id": "mcp_server:room-booking",
+      "type": "mcp_server",
+      "unit": "administration",
+      "name": "Room booking"
+    },
+    {
+      "id": "mcp_server:web-search",
+      "type": "mcp_server",
+      "unit": "larkspur",
+      "name": "Public web search",
+      "external": true
+    },
+    {
+      "id": "agent:grant-assistant",
+      "type": "agent",
+      "unit": "research-centers",
+      "name": "Grant assistant"
+    },
+    { "id": "agent:helpdesk-agent", "type": "agent", "unit": "it", "name": "Helpdesk agent" },
+    {
+      "id": "skill:summarize-policy",
+      "type": "skill",
+      "unit": "larkspur",
+      "name": "Summarize a policy"
+    },
+    {
+      "id": "skill:draft-grant-budget",
+      "type": "skill",
+      "unit": "research-centers",
+      "name": "Draft a grant budget"
+    },
+    { "id": "skill:triage-it-ticket", "type": "skill", "unit": "it", "name": "Triage an IT ticket" }
+  ],
+  "guardrails": [
+    {
+      "id": "legal-no-agents",
+      "unit": "larkspur",
+      "groups": ["legal"],
+      "action": "agent:invoke",
+      "resources": ["agent:grant-assistant", "agent:helpdesk-agent"]
+    },
+    {
+      "id": "clinical-approved-model-only",
+      "unit": "larkspur",
+      "groups": ["clinical-research"],
+      "action": "model:invoke",
+      "resources": ["model:general-llm", "model:code-llm"]
+    },
+    {
+      "id": "clinical-no-external-mcp",
+      "unit": "larkspur",
+      "groups": ["clinical-research"],
+      "action": "mcp_server:use",
+      "resources": ["mcp_server:web-search"]
+    },
+    {
+      "id": "students-no-restricted-documents",
+      "unit": "larkspur",
+      "groups": ["students"],
+      "action": "document:read",
+      "resources": ["document:hr-policies", "document:finance-policies", "document:legal-contracts"]
+    },
+    {
+      "id": "students-no-budgets",
+      "unit": "larkspur",
+      "groups": ["students"],
+      "action": "dataset:query",
+      "resources": ["dataset:budgets"]
+    }
+  ],
+  "grants": [
+    { "group": "staff", "action": "model:invoke", "resource": "model:general-llm" },
+    { "group": "faculty", "action": "model:invoke", "resource": "model:general-llm" },
+    { "group": "students", "action": "model:invoke", "resource": "model:general-llm" },
+    { "group": "contractors", "action": "model:invoke", "resource": "model:general-llm" },
+    { "group": "cs", "action": "model:invoke", "resource": "model:code-llm" },
+    { "group": "materials", "action": "model:invoke", "resource": "model:code-llm" },
+    { "group": "applied-ai", "action": "model:invoke", "resource": "model:code-llm" },
+    {
+      "group": "clinical-research",
+      "action": "model:invoke",
+      "resource": "model:private-clinical"
+    },
+    { "group": "epidemiology", "action": "model:invoke", "resource": "model:private-clinical" },
+    { "group": "staff", "action": "document:read", "resource": "document:hr-policies" },
+    { "group": "faculty", "action": "document:read", "resource": "document:hr-policies" },
+    { "group": "finance", "action": "document:read", "resource": "document:finance-policies" },
+    { "group": "legal", "action": "document:read", "resource": "document:legal-contracts" },
+    { "group": "it", "action": "document:read", "resource": "document:it-runbooks" },
+    {
+      "group": "engineering",
+      "action": "document:read",
+      "resource": "document:engineering-handbook"
+    },
+    { "group": "cs", "action": "document:read", "resource": "document:engineering-handbook" },
+    {
+      "group": "materials",
+      "action": "document:read",
+      "resource": "document:engineering-handbook"
+    },
+    { "group": "cs", "action": "document:read", "resource": "document:cs-course-materials" },
+    { "group": "students", "action": "document:read", "resource": "document:cs-course-materials" },
+    {
+      "group": "clinical-research",
+      "action": "document:read",
+      "resource": "document:clinical-protocols"
+    },
+    { "group": "faculty", "action": "document:read", "resource": "document:grant-guides" },
+    { "group": "staff", "action": "document:read", "resource": "document:library-catalog" },
+    { "group": "faculty", "action": "document:read", "resource": "document:library-catalog" },
+    { "group": "students", "action": "document:read", "resource": "document:library-catalog" },
+    { "group": "finance", "action": "dataset:query", "resource": "dataset:budgets" },
+    { "group": "hr", "action": "dataset:query", "resource": "dataset:enrollment" },
+    { "group": "finance", "action": "dataset:query", "resource": "dataset:enrollment" },
+    { "group": "clinical-research", "action": "dataset:query", "resource": "dataset:study-data" },
+    { "group": "epidemiology", "action": "dataset:query", "resource": "dataset:study-data" },
+    { "group": "staff", "action": "mcp_server:use", "resource": "mcp_server:staff-directory" },
+    { "group": "faculty", "action": "mcp_server:use", "resource": "mcp_server:staff-directory" },
+    { "group": "staff", "action": "mcp_server:use", "resource": "mcp_server:it-helpdesk" },
+    { "group": "faculty", "action": "mcp_server:use", "resource": "mcp_server:it-helpdesk" },
+    { "group": "students", "action": "mcp_server:use", "resource": "mcp_server:it-helpdesk" },
+    { "group": "contractors", "action": "mcp_server:use", "resource": "mcp_server:it-helpdesk" },
+    { "group": "staff", "action": "mcp_server:use", "resource": "mcp_server:room-booking" },
+    { "group": "faculty", "action": "mcp_server:use", "resource": "mcp_server:room-booking" },
+    { "group": "staff", "action": "mcp_server:use", "resource": "mcp_server:web-search" },
+    { "group": "faculty", "action": "mcp_server:use", "resource": "mcp_server:web-search" },
+    { "group": "students", "action": "mcp_server:use", "resource": "mcp_server:web-search" },
+    { "group": "faculty", "action": "agent:invoke", "resource": "agent:grant-assistant" },
+    { "group": "staff", "action": "agent:invoke", "resource": "agent:helpdesk-agent" },
+    { "group": "faculty", "action": "agent:invoke", "resource": "agent:helpdesk-agent" },
+    { "group": "staff", "action": "skill:use", "resource": "skill:summarize-policy" },
+    { "group": "faculty", "action": "skill:use", "resource": "skill:summarize-policy" },
+    { "group": "faculty", "action": "skill:use", "resource": "skill:draft-grant-budget" },
+    { "group": "it", "action": "skill:use", "resource": "skill:triage-it-ticket" }
+  ]
+}
