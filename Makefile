@@ -28,7 +28,7 @@ up:
 	$(BAE6_STACK) up -d --wait postgres
 	$(BAE6_STACK) exec -T postgres sh /docker-entrypoint-initdb.d/init.sh
 	grep -qs '^BAE6_TENANT_STORE_ID=' $(BAE6_ENV) || $(MAKE) tenant
-	$(BAE6_STACK) $(BAE6_TENANT) up --build -d --wait
+	$(BAE6_STACK) $(BAE6_TENANT) up --build -d --wait authn authz-api
 
 tenant:
 	pnpm --dir $(BAE6_DIR) install --frozen-lockfile
