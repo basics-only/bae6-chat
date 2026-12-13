@@ -22,6 +22,12 @@ importers:
 
   org/larkspur: {}
 
+  org/mcp-mocks:
+    dependencies:
+      '@bae6-chat/larkspur':
+        specifier: workspace:*
+        version: link:../larkspur
+
   packages/elements: {}
 
   packages/protocol: {}
