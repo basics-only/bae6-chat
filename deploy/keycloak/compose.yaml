@@ -5,9 +5,9 @@ services:
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD}
-      KC_HTTP_PORT: 8180
+      KC_HTTP_PORT: 8190
     ports:
-      - "127.0.0.1:8180:8180"
+      - "127.0.0.1:8190:8190"
     volumes:
       - ./larkspur-realm.json:/opt/keycloak/data/import/larkspur-realm.json:ro,Z
     healthcheck:
