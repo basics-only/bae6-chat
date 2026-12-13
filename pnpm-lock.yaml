@@ -20,6 +20,8 @@ importers:
 
   apps/chat: {}
 
+  org/larkspur: {}
+
   packages/elements: {}
 
   packages/protocol: {}
