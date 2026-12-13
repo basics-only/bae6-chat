@@ -3,14 +3,19 @@ import type { Org } from "./types.ts";
 export const MAX_DEPTH = 8;
 export const PERSONA_STATUSES = ["active", "deprovisioned"];
 
-// mcp_server:use, agent:invoke and skill:use are not yet confirmed against bae6-authz.
+// skill has no bae6 resource type yet (upstream U3), so the seed skips it.
 export const ACTIONS: Record<string, string[]> = {
   model: ["invoke"],
   document: ["read"],
   dataset: ["query"],
   mcp_server: ["use"],
-  agent: ["invoke"],
+  agent: ["run"],
   skill: ["use"],
+};
+
+export const isAction = (action: string): boolean => {
+  const [type, verb] = action.split(":");
+  return ACTIONS[type as string]?.includes(verb as string) ?? false;
 };
 
 export function orgProblems(org: Org): string[] {
@@ -131,7 +136,9 @@ export function orgProblems(org: Org): string[] {
   for (const g of org.guardrails) {
     unknown("guardrail", g.id, g.unit, unitIds);
     for (const group of g.groups) unknown("guardrail", g.id, group, subjects);
-    for (const resource of g.resources) checkAction(`guardrail ${g.id}`, g.action, resource);
+    for (const action of g.actions) {
+      if (!isAction(action)) problems.push(`guardrail ${g.id} has unknown action ${action}`);
+    }
   }
   return problems;
 }

@@ -17,3 +17,7 @@ realm:
 
 keycloak: realm
 	podman compose -f deploy/keycloak/compose.yaml up -d --wait
+
+.PHONY: seed
+seed:
+	node org/larkspur/src/write-seed.ts

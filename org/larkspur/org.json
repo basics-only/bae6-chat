@@ -78,7 +78,8 @@
       "parent": "research-centers"
     },
     { "id": "applied-ai", "name": "Applied AI", "kind": "center", "parent": "research-centers" },
-    { "id": "library", "name": "Library & Archives", "kind": "department", "parent": "larkspur" }
+    { "id": "library", "name": "Library & Archives", "kind": "department", "parent": "larkspur" },
+    { "id": "ai-platform", "name": "Shared AI Platform", "kind": "platform", "parent": "larkspur" }
   ],
   "groups": [
     { "id": "staff", "name": "Staff" },
@@ -156,7 +157,7 @@
       "name": "Uma Castillo",
       "email": "uma.castillo@larkspur.test",
       "unit": "cs",
-      "groups": ["students"],
+      "groups": ["students", "staff"],
       "status": "active"
     },
     {
@@ -243,11 +244,12 @@
     { "unit": "research-centers", "capabilities": ["access_admin"] },
     { "unit": "climate-modeling", "capabilities": ["access_admin"] },
     { "unit": "applied-ai", "capabilities": ["access_admin"] },
-    { "unit": "library", "capabilities": ["access_admin"] }
+    { "unit": "library", "capabilities": ["access_admin"] },
+    { "unit": "ai-platform", "capabilities": ["access_admin"] }
   ],
   "resources": [
-    { "id": "model:general-llm", "type": "model", "unit": "larkspur", "name": "General model" },
-    { "id": "model:code-llm", "type": "model", "unit": "engineering", "name": "Code model" },
+    { "id": "model:general-llm", "type": "model", "unit": "ai-platform", "name": "General model" },
+    { "id": "model:code-llm", "type": "model", "unit": "ai-platform", "name": "Code model" },
     {
       "id": "model:private-clinical",
       "type": "model",
@@ -332,7 +334,7 @@
     {
       "id": "mcp_server:web-search",
       "type": "mcp_server",
-      "unit": "larkspur",
+      "unit": "ai-platform",
       "name": "Public web search",
       "external": true
     },
@@ -362,36 +364,19 @@
       "id": "legal-no-agents",
       "unit": "larkspur",
       "groups": ["legal"],
-      "action": "agent:invoke",
-      "resources": ["agent:grant-assistant", "agent:helpdesk-agent"]
+      "actions": ["agent:run"]
     },
     {
       "id": "clinical-approved-model-only",
-      "unit": "larkspur",
+      "unit": "ai-platform",
       "groups": ["clinical-research"],
-      "action": "model:invoke",
-      "resources": ["model:general-llm", "model:code-llm"]
+      "actions": ["model:invoke", "mcp_server:use"]
     },
     {
-      "id": "clinical-no-external-mcp",
-      "unit": "larkspur",
-      "groups": ["clinical-research"],
-      "action": "mcp_server:use",
-      "resources": ["mcp_server:web-search"]
-    },
-    {
-      "id": "students-no-restricted-documents",
-      "unit": "larkspur",
+      "id": "students-no-administration-records",
+      "unit": "administration",
       "groups": ["students"],
-      "action": "document:read",
-      "resources": ["document:hr-policies", "document:finance-policies", "document:legal-contracts"]
-    },
-    {
-      "id": "students-no-budgets",
-      "unit": "larkspur",
-      "groups": ["students"],
-      "action": "dataset:query",
-      "resources": ["dataset:budgets"]
+      "actions": ["document:read", "dataset:query"]
     }
   ],
   "grants": [
@@ -451,9 +436,9 @@
     { "group": "staff", "action": "mcp_server:use", "resource": "mcp_server:web-search" },
     { "group": "faculty", "action": "mcp_server:use", "resource": "mcp_server:web-search" },
     { "group": "students", "action": "mcp_server:use", "resource": "mcp_server:web-search" },
-    { "group": "faculty", "action": "agent:invoke", "resource": "agent:grant-assistant" },
-    { "group": "staff", "action": "agent:invoke", "resource": "agent:helpdesk-agent" },
-    { "group": "faculty", "action": "agent:invoke", "resource": "agent:helpdesk-agent" },
+    { "group": "faculty", "action": "agent:run", "resource": "agent:grant-assistant" },
+    { "group": "staff", "action": "agent:run", "resource": "agent:helpdesk-agent" },
+    { "group": "faculty", "action": "agent:run", "resource": "agent:helpdesk-agent" },
     { "group": "staff", "action": "skill:use", "resource": "skill:summarize-policy" },
     { "group": "faculty", "action": "skill:use", "resource": "skill:summarize-policy" },
     { "group": "faculty", "action": "skill:use", "resource": "skill:draft-grant-budget" },

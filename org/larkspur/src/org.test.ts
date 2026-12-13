@@ -99,4 +99,11 @@ describe("orgProblems catches", () => {
     });
     assert.match(problems.join(), /unknown nobody/);
   });
+
+  it("a guardrail with an action no resource type supports", () => {
+    const problems = broken((org) => {
+      (org.guardrails[0] as Org["guardrails"][number]).actions = ["model:read"];
+    });
+    assert.match(problems.join(), /unknown action model:read/);
+  });
 });
