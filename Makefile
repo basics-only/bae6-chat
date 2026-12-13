@@ -18,6 +18,30 @@ realm:
 keycloak: realm
 	podman compose -f deploy/keycloak/compose.yaml up -d --wait
 
+BAE6_DIR ?= $(HOME)/dev/bae6/bae6-identity
+BAE6_ENV = $(BAE6_DIR)/deploy/.env
+BAE6_STACK = podman compose -p bae6-chat -f $(BAE6_DIR)/deploy/compose.yaml --profile authn --profile authz
+BAE6_TENANT = -f $(BAE6_DIR)/deploy/compose/authz-tenant.yaml
+
+.PHONY: up tenant down
+up:
+	$(BAE6_STACK) up -d --wait postgres
+	$(BAE6_STACK) exec -T postgres sh /docker-entrypoint-initdb.d/init.sh
+	grep -qs '^BAE6_TENANT_STORE_ID=' $(BAE6_ENV) || $(MAKE) tenant
+	$(BAE6_STACK) $(BAE6_TENANT) up --build -d --wait
+
+tenant:
+	pnpm --dir $(BAE6_DIR) install --frozen-lockfile
+	$(BAE6_STACK) up -d openfga
+	for i in $$(seq 30); do curl -sf http://127.0.0.1:8180/healthz >/dev/null && break; sleep 1; done
+	OPENFGA_API_URL=http://127.0.0.1:8180 pnpm --dir $(BAE6_DIR) --silent --filter @bae6/authz-scripts model bootstrap-tenant --organization larkspur > $(BAE6_ENV).tenant
+	echo BAE6_TENANT_ORGANIZATION=larkspur >> $(BAE6_ENV).tenant
+	cat $(BAE6_ENV).tenant >> $(BAE6_ENV)
+	rm $(BAE6_ENV).tenant
+
+down:
+	$(BAE6_STACK) $(BAE6_TENANT) down
+
 .PHONY: seed
 seed:
 	node org/larkspur/src/write-seed.ts
