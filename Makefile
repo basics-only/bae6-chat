@@ -1,13 +1,14 @@
-AUTHN_ORIGIN ?= http://localhost:8092
+AUTHN_ORIGIN ?= http://larkspur.bae6.localhost:8092
 CHAT_CLIENT_ID ?= bae6-chat
-CHAT_CLIENT_SECRET ?= larkspur-dev-client-secret
+CHAT_CLIENT_SECRET ?= larkspur-dev-client-secret-0123456789
 DEV_PASSWORD ?= larkspur-dev-only
 KEYCLOAK_ADMIN_PASSWORD ?= larkspur-dev-admin
-export AUTHN_ORIGIN CHAT_CLIENT_ID CHAT_CLIENT_SECRET DEV_PASSWORD KEYCLOAK_ADMIN_PASSWORD
+CHAT_DIR = $(CURDIR)
+export AUTHN_ORIGIN CHAT_CLIENT_ID CHAT_CLIENT_SECRET DEV_PASSWORD KEYCLOAK_ADMIN_PASSWORD CHAT_DIR
 
 REALM = deploy/keycloak/larkspur-realm.json
 
-.PHONY: check realm keycloak
+.PHONY: check realm
 check:
 	pnpm install --frozen-lockfile
 	pnpm check
@@ -15,20 +16,18 @@ check:
 realm:
 	REALM_OUT=$(REALM) node org/larkspur/src/write-realm.ts
 
-keycloak: realm
-	podman compose -f deploy/keycloak/compose.yaml up -d --wait
-
 BAE6_DIR ?= $(HOME)/dev/bae6/bae6-identity
 BAE6_ENV = $(BAE6_DIR)/deploy/.env
-BAE6_STACK = podman compose -p bae6-chat -f $(BAE6_DIR)/deploy/compose.yaml --profile authn --profile authz
+BAE6_STACK = podman compose -p bae6-chat -f $(BAE6_DIR)/deploy/compose.yaml --profile authn --profile authz -f $(CURDIR)/deploy/stack/compose.yaml
 BAE6_TENANT = -f $(BAE6_DIR)/deploy/compose/authz-tenant.yaml
 
 .PHONY: up tenant down
-up:
+up: realm
 	$(BAE6_STACK) up -d --wait postgres
 	$(BAE6_STACK) exec -T postgres sh /docker-entrypoint-initdb.d/init.sh
 	grep -qs '^BAE6_TENANT_STORE_ID=' $(BAE6_ENV) || $(MAKE) tenant
-	$(BAE6_STACK) $(BAE6_TENANT) up --build -d --wait authn authz-api
+	$(BAE6_STACK) $(BAE6_TENANT) up --build -d --wait authn authz-api keycloak
+	$(BAE6_STACK) $(BAE6_TENANT) run --rm --no-deps larkspur-seed
 
 tenant:
 	pnpm --dir $(BAE6_DIR) install --frozen-lockfile

@@ -1,0 +1,52 @@
+services:
+  authn:
+    environment:
+      BAE6_AUTHN_TENANT_HOSTS: larkspur.bae6.localhost:8092=larkspur
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    profiles: [authn]
+    command: ["start-dev", "--import-realm", "--health-enabled=true"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD}
+      KC_HTTP_PORT: 8190
+      KC_HOSTNAME: http://keycloak.bae6.localhost:8190
+    ports:
+      - "127.0.0.1:8190:8190"
+    networks:
+      default:
+        aliases: [keycloak.bae6.localhost]
+    volumes:
+      - ${CHAT_DIR:?set CHAT_DIR}/deploy/keycloak/larkspur-realm.json:/opt/keycloak/data/import/larkspur-realm.json:ro,Z
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  larkspur-seed:
+    image: localhost/bae6-authn-api:dev
+    profiles: [authn]
+    user: "0"
+    command: ["node", "/seed/provider.cjs"]
+    environment:
+      NODE_PATH: /app/node_modules
+      BAE6_AUTHN_DATABASE_URL: postgres://authn:${AUTHN_DB_PASSWORD:-dev-only-authn}@postgres:5432/authn
+      KEYCLOAK_ISSUER: http://keycloak.bae6.localhost:8190/realms/larkspur
+      CHAT_CLIENT_ID: ${CHAT_CLIENT_ID:?set CHAT_CLIENT_ID}
+      CHAT_CLIENT_SECRET: ${CHAT_CLIENT_SECRET:?set CHAT_CLIENT_SECRET}
+    volumes:
+      - authn-secrets:/secrets
+      - ${CHAT_DIR:?set CHAT_DIR}/deploy/stack/provider.cjs:/seed/provider.cjs:ro,Z
+    depends_on:
+      authn: {condition: service_healthy}
