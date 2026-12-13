@@ -19,13 +19,12 @@ export type Resource = {
   name: string;
   external?: boolean;
 };
-/** An exclusion: members of `groups` may not perform `action` on `resources`, in the whole tenant below `unit`. */
+/** An exclusion: members of `groups` may not perform any of `actions` on resources placed at or below `unit`. */
 export type Guardrail = {
   id: string;
   unit: string;
   groups: string[];
-  action: string;
-  resources: string[];
+  actions: string[];
 };
 export type Grant = { group: string; action: string; resource: string };
 
