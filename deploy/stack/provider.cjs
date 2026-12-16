@@ -39,6 +39,25 @@ const db = new pg.Client({
        status = 'active', updated_at = now()`,
     [need("KEYCLOAK_ISSUER"), need("CHAT_CLIENT_ID"), secretRef],
   );
+  for (const p of JSON.parse(fs.readFileSync("/seed/identities.json", "utf8"))) {
+    const created = await db.query(
+      `INSERT INTO principals (id, tenant_id, type, status) VALUES ($1, 'larkspur', 'user', $2)
+       ON CONFLICT DO NOTHING RETURNING id`,
+      [p.principalId, p.active ? "active" : "disabled"],
+    );
+    if (created.rowCount === 0) continue;
+    await db.query(
+      `INSERT INTO external_identities
+         (id, tenant_id, principal_id, provider_connection_id, issuer, subject, last_verified_at)
+       VALUES ($1, 'larkspur', $2, 'keycloak', $3, $4, now())`,
+      [p.identityId, p.principalId, need("KEYCLOAK_ISSUER"), p.subject],
+    );
+    await db.query(
+      `INSERT INTO principal_events (tenant_id, principal_id, type, actor, detail)
+       VALUES ('larkspur', $1, 'created', 'seed:larkspur', $2)`,
+      [p.principalId, { externalIdentityId: p.identityId }],
+    );
+  }
   await db.end();
 })().catch((err) => {
   console.error(err.message);

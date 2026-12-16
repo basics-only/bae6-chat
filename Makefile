@@ -15,6 +15,7 @@ check:
 
 realm:
 	REALM_OUT=$(REALM) node org/larkspur/src/write-realm.ts
+	IDENTITIES_OUT=deploy/stack/identities.json node org/larkspur/src/write-identities.ts
 
 BAE6_DIR ?= $(HOME)/dev/bae6/bae6-identity
 BAE6_ENV = $(BAE6_DIR)/deploy/.env
@@ -26,7 +27,7 @@ up: realm
 	$(BAE6_STACK) up -d --wait postgres
 	$(BAE6_STACK) exec -T postgres sh /docker-entrypoint-initdb.d/init.sh
 	grep -qs '^BAE6_TENANT_STORE_ID=' $(BAE6_ENV) || $(MAKE) tenant
-	$(BAE6_STACK) $(BAE6_TENANT) up --build -d --wait authn authz-api keycloak
+	$(BAE6_STACK) $(BAE6_TENANT) up --build -d --wait authn authz-api keycloak mock-mcp
 	$(BAE6_STACK) $(BAE6_TENANT) run --rm --no-deps larkspur-seed
 
 tenant:
@@ -43,4 +44,4 @@ down:
 
 .PHONY: seed
 seed:
-	node org/larkspur/src/write-seed.ts
+	OPENFGA_URL=http://127.0.0.1:8180 OPENFGA_STORE_ID=$$(sed -n 's/^BAE6_TENANT_STORE_ID=//p' $(BAE6_ENV)) node org/larkspur/src/write-seed.ts

@@ -13,6 +13,7 @@ export function loadOrg(): Org {
   return org;
 }
 export * from "./corpus.ts";
+export * from "./identity.ts";
 export * from "./realm.ts";
 export * from "./seed.ts";
 export * from "./tuples.ts";
