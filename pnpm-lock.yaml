@@ -32,7 +32,11 @@ importers:
 
   packages/protocol: {}
 
-  packages/server: {}
+  packages/server:
+    dependencies:
+      '@bae6-chat/protocol':
+        specifier: workspace:*
+        version: link:../protocol
 
 packages:
 
