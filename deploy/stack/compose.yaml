@@ -1,7 +1,30 @@
 services:
   authn:
     environment:
-      BAE6_AUTHN_TENANT_HOSTS: larkspur.bae6.localhost:8092=larkspur
+      BAE6_AUTHN_TENANT_HOSTS: larkspur.bae6.localhost:8300=larkspur
+      BAE6_AUTHN_SESSION_CLIENTS: console,${CHAT_CLIENT_ID:?set CHAT_CLIENT_ID}
+    depends_on:
+      chat-client: {condition: service_completed_successfully}
+
+  chat-client:
+    image: localhost/bae6-authn-api:dev
+    profiles: [authn]
+    user: "0"
+    command:
+      - node
+      - -e
+      - |
+        const fs = require("node:fs");
+        const path = `/keys/token-client-$${process.env.CHAT_CLIENT_ID}`;
+        fs.writeFileSync(path, process.env.CHAT_CLIENT_SECRET, { mode: 0o600 });
+        fs.chownSync(path, 1000, 1000);
+    environment:
+      CHAT_CLIENT_ID: ${CHAT_CLIENT_ID:?set CHAT_CLIENT_ID}
+      CHAT_CLIENT_SECRET: ${CHAT_CLIENT_SECRET:?set CHAT_CLIENT_SECRET}
+    volumes:
+      - authn-keys:/keys
+    depends_on:
+      authn-keys: {condition: service_completed_successfully}
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2

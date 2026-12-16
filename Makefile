@@ -1,4 +1,4 @@
-AUTHN_ORIGIN ?= http://larkspur.bae6.localhost:8092
+AUTHN_ORIGIN ?= http://larkspur.bae6.localhost:8300
 CHAT_CLIENT_ID ?= bae6-chat
 CHAT_CLIENT_SECRET ?= larkspur-dev-client-secret-0123456789
 DEV_PASSWORD ?= larkspur-dev-only
@@ -14,6 +14,7 @@ check:
 	pnpm check
 
 realm:
+	mkdir -p $(dir $(REALM))
 	REALM_OUT=$(REALM) node org/larkspur/src/write-realm.ts
 	IDENTITIES_OUT=deploy/stack/identities.json node org/larkspur/src/write-identities.ts
 
