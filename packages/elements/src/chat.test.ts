@@ -7,11 +7,12 @@ defineElements();
 const frame = (type: string, payload: object = {}) =>
   `event: ${type}\ndata: ${JSON.stringify({ v: 1, type, ...payload })}\n\n`;
 
-function reply(chunks: string[], status = 200): Response {
+function reply(chunks: string[], status = 200, headers: Record<string, string> = {}): Response {
   const bytes = chunks.map((chunk) => new TextEncoder().encode(chunk));
   return {
     ok: status >= 200 && status < 300,
     status,
+    headers: new Headers(headers),
     body: {
       getReader: () => ({
         read: async () => {
@@ -82,6 +83,14 @@ describe("bae6-chat", () => {
       message: "hi",
       conversationId: "c1",
     });
+  });
+
+  it("sends the conversation id the server started with the next message", async () => {
+    setup(async () => reply([frame("done")], 200, { "x-conversation-id": "c9" }));
+    await say("one");
+    await say("two");
+    assert.equal(JSON.parse(requests[0]?.init.body as string).conversationId, undefined);
+    assert.equal(JSON.parse(requests[1]?.init.body as string).conversationId, "c9");
   });
 
   it("shows a denial reason from the stream as an error", async () => {
