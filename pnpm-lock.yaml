@@ -18,7 +18,17 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-  apps/chat: {}
+  apps/chat:
+    dependencies:
+      '@bae6-chat/elements':
+        specifier: workspace:*
+        version: link:../../packages/elements
+      '@bae6-chat/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@bae6-chat/server':
+        specifier: workspace:*
+        version: link:../../packages/server
 
   packages/elements:
     dependencies:

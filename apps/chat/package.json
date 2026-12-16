@@ -4,7 +4,13 @@
   "private": true,
   "type": "module",
   "exports": "./src/index.ts",
+  "dependencies": {
+    "@bae6-chat/elements": "workspace:*",
+    "@bae6-chat/protocol": "workspace:*",
+    "@bae6-chat/server": "workspace:*"
+  },
   "scripts": {
+    "start": "node src/main.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test"
   }
