@@ -1,0 +1,27 @@
+services:
+  chat:
+    build:
+      context: ../..
+      dockerfile: apps/chat/Dockerfile
+    environment:
+      BAE6_CHAT_HOST: 0.0.0.0
+      BAE6_CHAT_ORIGIN: ${BAE6_CHAT_ORIGIN:?set BAE6_CHAT_ORIGIN}
+      BAE6_AUTHN_URL: ${BAE6_AUTHN_URL:?set BAE6_AUTHN_URL}
+      BAE6_AI_URL: ${BAE6_AI_URL:?set BAE6_AI_URL}
+      BAE6_AUTHN_CLIENT_SECRET: ${BAE6_AUTHN_CLIENT_SECRET:?set BAE6_AUTHN_CLIENT_SECRET}
+    ports:
+      - "127.0.0.1:8300:8300"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 15s
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8300/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 256m
