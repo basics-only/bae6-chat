@@ -147,13 +147,13 @@ describe("session routes", () => {
     assert.equal((await failing.session.handler(asUser("/me"))).status, 503);
   });
 
-  it("redirects login to authn and refuses a return target off the app", async () => {
+  it("redirects login within the app and refuses a return target off the app", async () => {
     const { session, calls } = setup(() => exchanged());
     const ok = await session.handler(asUser("/login?returnTo=/chat%3Fa%3D1"));
     assert.equal(ok.status, 302);
     assert.equal(
       ok.headers.get("location"),
-      "http://larkspur.bae6.localhost:8092/auth/login/keycloak?returnTo=%2Fchat%3Fa%3D1",
+      "http://larkspur.bae6.localhost:8200/auth/login/keycloak?returnTo=%2Fchat%3Fa%3D1",
     );
     for (const bad of ["//evil.example", "https://evil.example", "/a b"]) {
       const res = await session.handler(asUser(`/login?returnTo=${encodeURIComponent(bad)}`));
@@ -191,8 +191,71 @@ describe("session routes", () => {
     assert.equal(res.status, 204);
     assert.equal(res.headers.getSetCookie().length, 2);
     const sent = (calls[0] as Call).init.headers as Record<string, string>;
-    assert.equal(sent.origin, "http://larkspur.bae6.localhost:8092");
+    assert.equal(sent.origin, "http://larkspur.bae6.localhost:8200");
     assert.equal(sent["x-csrf-token"], "csrf-1");
+  });
+
+  it("presents the app's own host to authn on every call", async () => {
+    const { session, calls } = setup((call) =>
+      call.path === "/auth/me"
+        ? Response.json({ principal: { id: "p", tenantId: "t" }, orgPath: [] })
+        : call.path === "/auth/logout"
+          ? new Response(null, { status: 204 })
+          : exchanged(),
+    );
+    await session.tokenFor(asUser("/"), "bae6-ai");
+    await session.handler(asUser("/me"));
+    await session.handler(asUser("/logout", { method: "POST" }));
+    await session.handler(asUser("/login/keycloak"));
+    assert.deepEqual(
+      calls.map((c) => (c.init.headers as Record<string, string>).host),
+      Array(4).fill("larkspur.bae6.localhost:8200"),
+    );
+  });
+
+  it("relays the login redirect and its state cookie from authn", async () => {
+    const { session, calls } = setup(() => {
+      const headers = new Headers({ location: "http://keycloak.example/auth?state=s" });
+      headers.append("set-cookie", "__Host-login-s=abc; Path=/; HttpOnly");
+      return new Response(null, { status: 302, headers });
+    });
+    const res = await session.handler(asUser("/login/keycloak?returnTo=%2F"));
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get("location"), "http://keycloak.example/auth?state=s");
+    assert.deepEqual(res.headers.getSetCookie(), ["__Host-login-s=abc; Path=/; HttpOnly"]);
+    assert.equal(calls[0]?.path, "/auth/login/keycloak");
+  });
+
+  it("relays the callback with the browser's cookies and returns the session cookies", async () => {
+    const { session, calls } = setup(() => {
+      const headers = new Headers({ location: "/" });
+      headers.append("set-cookie", `${SESSION_COOKIE}=new; Path=/; HttpOnly`);
+      return new Response(null, { status: 303, headers });
+    });
+    const res = await session.handler(asUser("/callback/keycloak?code=c&state=s"));
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.get("location"), "/");
+    assert.equal(res.headers.getSetCookie().length, 1);
+    assert.equal(calls[0]?.path, "/auth/callback/keycloak");
+    const sent = calls[0]?.init.headers as Record<string, string>;
+    assert.match(sent.cookie ?? "", /sess-1/);
+  });
+
+  it("refuses a relay for a bad provider or an oversized query without calling authn", async () => {
+    const { session, calls } = setup(() => exchanged());
+    assert.equal((await session.handler(asUser("/login/Bad_Provider"))).status, 400);
+    assert.equal(
+      (await session.handler(asUser(`/callback/keycloak?x=${"a".repeat(5000)}`))).status,
+      400,
+    );
+    assert.equal(calls.length, 0);
+  });
+
+  it("answers 503 when authn is down during a relay", async () => {
+    const { session } = setup(() => {
+      throw new Error("down");
+    });
+    assert.equal((await session.handler(asUser("/callback/keycloak?code=c&state=s"))).status, 503);
   });
 
   it("passes authn's refusal of a wrong CSRF token through as 403", async () => {

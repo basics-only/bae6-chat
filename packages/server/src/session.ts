@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readBounded } from "./bounded.ts";
+import { fetchWithHost } from "./transport.ts";
 
 export const SESSION_COOKIE = "__Host-bae6-session";
 export const CSRF_COOKIE = "__Host-bae6-csrf";
@@ -10,13 +11,14 @@ const RETURN_TO = /^\/(?!\/)[A-Za-z0-9._~!$&'()*+,;=:@/?-]{0,1023}$/;
 const PROVIDER = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const AUTHN_TIMEOUT_MS = 5000;
 const MAX_AUTHN_BYTES = 16 * 1024;
+const MAX_RELAY_QUERY_CHARS = 4096;
 const CACHE_SKEW_MS = 30_000;
 
 export class UnauthenticatedError extends Error {}
 export class AuthnUnavailableError extends Error {}
 
 export type SessionOptions = {
-  /** Where authn is reachable, and the host its tenant is resolved from. */
+  /** Where authn is reachable. Its tenant is resolved from the app's own host, sent as Host. */
   authnUrl: string;
   /** The chat app's own origin; writes from any other origin are refused. */
   origin: string;
@@ -58,20 +60,22 @@ function cookieValue(request: Request, name: string): string | undefined {
 export function createSession(options: SessionOptions): Session {
   const authn = new URL(options.authnUrl);
   const chatOrigin = new URL(options.origin).origin;
+  const chatHost = new URL(options.origin).host;
   if (options.clientSecret === "") throw new Error("clientSecret is required");
   if (!PROVIDER.test(options.defaultProvider)) throw new Error("defaultProvider is invalid");
-  const fetchImpl = options.fetchImpl ?? fetch;
+  const fetchImpl = options.fetchImpl ?? fetchWithHost;
   const now = options.now ?? Date.now;
   const maxEntries = options.cacheEntries ?? 1000;
   const cache = new Map<string, CacheEntry>();
 
   async function callAuthn(
     path: string,
-    init: RequestInit,
+    init: { method?: string; headers: Record<string, string>; body?: string },
   ): Promise<{ res: Response; text: string }> {
     try {
       const res = await fetchImpl(new URL(path, authn), {
         ...init,
+        headers: { ...init.headers, host: chatHost },
         redirect: "manual",
         signal: AbortSignal.timeout(AUTHN_TIMEOUT_MS),
       });
@@ -156,7 +160,7 @@ export function createSession(options: SessionOptions): Session {
     const { res } = await callAuthn("/auth/logout", {
       method: "POST",
       headers: {
-        origin: authn.origin,
+        origin: chatOrigin,
         cookie: `${SESSION_COOKIE}=${session}${csrf ? `; ${CSRF_COOKIE}=${csrf}` : ""}`,
         "x-csrf-token": request.headers.get("x-csrf-token") ?? "",
       },
@@ -174,12 +178,29 @@ export function createSession(options: SessionOptions): Session {
     const returnTo = url.searchParams.get("returnTo") ?? "/";
     if (!PROVIDER.test(provider) || !RETURN_TO.test(returnTo))
       return failure(400, "invalid_request");
-    const target = new URL(`/auth/login/${provider}`, authn);
+    const target = new URL(`/auth/login/${provider}`, chatOrigin);
     target.searchParams.set("returnTo", returnTo);
     return new Response(null, {
       status: 302,
       headers: { location: target.href, "cache-control": "no-store" },
     });
+  }
+
+  /** The browser talks to authn only through the app, so its cookies and redirects stay on the app's origin. */
+  async function relay(request: Request, url: URL, step: string, provider: string) {
+    if (!PROVIDER.test(provider) || url.search.length > MAX_RELAY_QUERY_CHARS) {
+      return failure(400, "invalid_request");
+    }
+    const { res, text } = await callAuthn(`/auth/${step}/${provider}${url.search}`, {
+      headers: { cookie: request.headers.get("cookie") ?? "" },
+    });
+    const headers = new Headers({ "cache-control": "no-store" });
+    for (const name of ["location", "content-type"]) {
+      const value = res.headers.get(name);
+      if (value) headers.set(name, value);
+    }
+    for (const cookie of res.headers.getSetCookie()) headers.append("set-cookie", cookie);
+    return new Response(text === "" ? null : text, { status: res.status, headers });
   }
 
   async function handler(request: Request): Promise<Response> {
@@ -188,6 +209,10 @@ export function createSession(options: SessionOptions): Session {
     if (!safe && request.headers.get("origin") !== chatOrigin) return failure(403, "forbidden");
     try {
       if (request.method === "GET" && url.pathname === "/login") return login(url);
+      const step = /^\/(login|callback)\/([^/]+)$/.exec(url.pathname);
+      if (request.method === "GET" && step) {
+        return await relay(request, url, step[1] as string, step[2] as string);
+      }
       if (request.method === "GET" && url.pathname === "/me")
         return json(200, await whoami(request));
       if (request.method === "POST" && url.pathname === "/logout") return await logout(request);
