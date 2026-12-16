@@ -1,6 +1,7 @@
-import { createChat, createSession } from "@bae6-chat/server";
+import { createChat, createSession, createSqliteStore } from "@bae6-chat/server";
 import { createApp } from "./app.ts";
 import { loadAssets } from "./assets.ts";
+import { createBridge } from "./bridge.ts";
 import { loadConfig } from "./config.ts";
 import { serve } from "./server.ts";
 
@@ -17,7 +18,12 @@ const chat = createChat({ session, origin: config.origin, aiUrl: config.aiUrl })
 let stopping = false;
 const app = createApp({
   session: session.handler,
-  chat,
+  chat: createBridge({
+    session,
+    chat,
+    store: createSqliteStore(config.dbPath),
+    origin: config.origin,
+  }),
   assets: await loadAssets(),
   origin: config.origin,
   ready: () => !stopping,

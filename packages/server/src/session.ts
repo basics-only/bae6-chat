@@ -34,6 +34,7 @@ export type Me = { id: string; tenantId: string; orgPath: string[] };
 export type Session = {
   handler: (request: Request) => Promise<Response>;
   tokenFor: (request: Request, audience: string) => Promise<string>;
+  whoami: (request: Request) => Promise<Me>;
 };
 
 type CacheEntry = { token: string; expiresAt: number };
@@ -127,7 +128,7 @@ export function createSession(options: SessionOptions): Session {
     return body.access_token;
   }
 
-  async function me(request: Request): Promise<Response> {
+  async function whoami(request: Request): Promise<Me> {
     const { res, text } = await callAuthn("/auth/me", {
       headers: { cookie: `${SESSION_COOKIE}=${sessionOf(request)}` },
     });
@@ -142,12 +143,11 @@ export function createSession(options: SessionOptions): Session {
     ) {
       throw new AuthnUnavailableError(`authn answered HTTP ${res.status}`);
     }
-    const result: Me = {
+    return {
       id: principal.id,
       tenantId: principal.tenantId,
       orgPath: body.orgPath.filter((p): p is string => typeof p === "string"),
     };
-    return json(200, result);
   }
 
   async function logout(request: Request): Promise<Response> {
@@ -188,7 +188,8 @@ export function createSession(options: SessionOptions): Session {
     if (!safe && request.headers.get("origin") !== chatOrigin) return failure(403, "forbidden");
     try {
       if (request.method === "GET" && url.pathname === "/login") return login(url);
-      if (request.method === "GET" && url.pathname === "/me") return await me(request);
+      if (request.method === "GET" && url.pathname === "/me")
+        return json(200, await whoami(request));
       if (request.method === "POST" && url.pathname === "/logout") return await logout(request);
       return failure(404, "not_found");
     } catch (err) {
@@ -198,7 +199,7 @@ export function createSession(options: SessionOptions): Session {
     }
   }
 
-  return { handler, tokenFor };
+  return { handler, tokenFor, whoami };
 }
 
 function parse(text: string): Record<string, unknown> | undefined {

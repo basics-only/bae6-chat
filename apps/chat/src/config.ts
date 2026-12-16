@@ -7,6 +7,7 @@ export type Config = {
   clientSecret: string;
   provider: string;
   drainMs: number;
+  dbPath: string;
 };
 
 type Env = Record<string, string | undefined>;
@@ -36,5 +37,6 @@ export function loadConfig(env: Env): Config {
     clientSecret: required(env, "BAE6_AUTHN_CLIENT_SECRET"),
     provider: env.BAE6_CHAT_PROVIDER ?? "keycloak",
     drainMs: integer(env, "BAE6_CHAT_DRAIN_MS", 10_000, 0, 60_000),
+    dbPath: env.BAE6_CHAT_DB ?? ":memory:",
   };
 }

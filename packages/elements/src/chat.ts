@@ -99,6 +99,8 @@ export class Bae6Chat extends HTMLElement {
       });
       return;
     }
+    const startedId = response.headers.get("x-conversation-id");
+    if (startedId) this.setAttribute("conversation-id", startedId);
     const parser = createStreamParser();
     const decoder = new TextDecoder();
     const reader = response.body.getReader();
