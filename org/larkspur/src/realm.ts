@@ -1,3 +1,4 @@
+import { personaIdentity } from "./identity.ts";
 import type { Org } from "./types.ts";
 
 export type RealmOptions = {
@@ -96,6 +97,7 @@ export function buildRealm(org: Org, options: RealmOptions) {
     users: org.personas.map((p) => {
       const [firstName = "", ...rest] = p.name.split(" ");
       return {
+        id: personaIdentity(org.tenant, p.id).subject,
         username: p.id,
         email: p.email,
         emailVerified: true,

@@ -4,3 +4,5 @@ dist/
 .env
 .DS_Store
 deploy/keycloak/larkspur-realm.json
+deploy/stack/identities.json
+deploy/stack/okta.json
