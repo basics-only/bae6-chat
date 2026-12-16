@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildRealm, loadOrg } from "./index.ts";
+import { buildRealm, loadOrg, personaIdentity } from "./index.ts";
 
 const options = {
   authnOrigin: "http://localhost:8092",
@@ -51,6 +51,12 @@ describe("keycloak realm", () => {
   it("puts a persona in its unit's nested path and its flat groups", () => {
     const user = realm.users.find((u) => u.username === "gabe-lindqvist");
     assert.deepEqual(user?.groups, ["/larkspur/engineering/cs", "/students"]);
+  });
+
+  it("pins each user's id to the subject the authn seed links", () => {
+    for (const u of realm.users) {
+      assert.equal(u.id, personaIdentity(org.tenant, u.username).subject);
+    }
   });
 
   it("refuses an authn origin that carries a path", () => {
