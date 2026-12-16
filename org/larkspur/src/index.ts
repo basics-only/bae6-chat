@@ -14,6 +14,7 @@ export function loadOrg(): Org {
 }
 export * from "./corpus.ts";
 export * from "./identity.ts";
+export * from "./okta.ts";
 export * from "./realm.ts";
 export * from "./seed.ts";
 export * from "./tuples.ts";

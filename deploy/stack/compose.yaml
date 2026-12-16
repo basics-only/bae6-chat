@@ -52,6 +52,21 @@ services:
     depends_on:
       authn: {condition: service_healthy}
 
+  okta-seed:
+    image: localhost/bae6-authn-api:dev
+    profiles: [okta]
+    user: "0"
+    command: ["node", "/seed/okta-connection.cjs"]
+    environment:
+      NODE_PATH: /app/node_modules
+      BAE6_AUTHN_DATABASE_URL: postgres://authn:${AUTHN_DB_PASSWORD:-dev-only-authn}@postgres:5432/authn
+    volumes:
+      - authn-secrets:/secrets
+      - ${CHAT_DIR:?set CHAT_DIR}/deploy/stack/okta-connection.cjs:/seed/okta-connection.cjs:ro,Z
+      - ${CHAT_DIR:?set CHAT_DIR}/deploy/stack/okta.json:/seed/okta.json:ro,Z
+    depends_on:
+      authn: {condition: service_healthy}
+
   mock-mcp:
     image: docker.io/library/node:24-alpine
     working_dir: /app

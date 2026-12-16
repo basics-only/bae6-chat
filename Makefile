@@ -45,3 +45,10 @@ down:
 .PHONY: seed
 seed:
 	OPENFGA_URL=http://127.0.0.1:8180 OPENFGA_STORE_ID=$$(sed -n 's/^BAE6_TENANT_STORE_ID=//p' $(BAE6_ENV)) node org/larkspur/src/write-seed.ts
+
+.PHONY: okta-provision okta
+okta-provision:
+	OKTA_OUT=deploy/stack/okta.json node org/larkspur/src/write-okta.ts
+
+okta: okta-provision
+	$(BAE6_STACK) --profile okta $(BAE6_TENANT) run --rm --no-deps okta-seed
