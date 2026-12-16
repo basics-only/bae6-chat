@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readBounded } from "./bounded.ts";
 
 export const SESSION_COOKIE = "__Host-bae6-session";
 export const CSRF_COOKIE = "__Host-bae6-csrf";
@@ -53,24 +54,6 @@ function cookieValue(request: Request, name: string): string | undefined {
   return undefined;
 }
 
-async function readBounded(res: Response): Promise<string> {
-  const reader = res.body?.getReader();
-  if (!reader) return "";
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > MAX_AUTHN_BYTES) {
-      await reader.cancel();
-      throw new AuthnUnavailableError("authn response too large");
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks).toString("utf8");
-}
-
 export function createSession(options: SessionOptions): Session {
   const authn = new URL(options.authnUrl);
   const chatOrigin = new URL(options.origin).origin;
@@ -91,9 +74,8 @@ export function createSession(options: SessionOptions): Session {
         redirect: "manual",
         signal: AbortSignal.timeout(AUTHN_TIMEOUT_MS),
       });
-      return { res, text: await readBounded(res) };
-    } catch (err) {
-      if (err instanceof AuthnUnavailableError) throw err;
+      return { res, text: await readBounded(res, MAX_AUTHN_BYTES) };
+    } catch {
       throw new AuthnUnavailableError("authn unreachable");
     }
   }
